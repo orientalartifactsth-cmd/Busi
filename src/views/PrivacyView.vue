@@ -1,9 +1,9 @@
 <template>
   <div class="privacy-page">
     <!-- NAV -->
-    <nav :style="{ boxShadow: navScrolled ? '0 2px 20px rgba(26,22,18,0.08)' : 'none' }">
-      <router-link to="/" class="nav-logo" style="display:flex; align-items:center; gap:10px;">
-        <img src="/Pictures/Oriental_Logo.png" alt="Oriental Artifacts Logo" style="height:50px; width:100px; object-fit:cover;">
+    <nav :class="{ 'nav-scrolled': navScrolled }">
+      <router-link to="/" class="nav-logo">
+        <img src="/Pictures/Oriental_Logo.png" alt="Oriental Artifacts Logo" class="nav-logo-img">
       </router-link>
       <ul class="nav-links">
         <li><router-link to="/products">Products</router-link></li>

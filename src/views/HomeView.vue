@@ -1,9 +1,9 @@
 <template>
   <div class="home-page">
     <!-- NAV -->
-    <nav :style="{ boxShadow: navScrolled ? '0 2px 20px rgba(26,22,18,0.08)' : 'none' }">
-      <router-link to="/" class="nav-logo" style="display:flex; align-items:center; gap:10px;">
-        <img src="/Pictures/Oriental_Logo.png" alt="Oriental Artifacts Logo" style="height:50px; width:100px; object-fit:cover;">
+    <nav :class="{ 'nav-scrolled': navScrolled }">
+      <router-link to="/" class="nav-logo">
+        <img src="/Pictures/Oriental_Logo.png" alt="Oriental Artifacts Logo" class="nav-logo-img">
       </router-link>
       <ul class="nav-links">
         <li><a @click.prevent="scrollToSection('products')">Products</a></li>
@@ -19,7 +19,7 @@
     <!-- HERO -->
     <section class="hero" id="home">
       <div class="hero-left">
-        <img src="/Pictures/Oriental_2.png" alt="Oriental Artifacts Logo" style="width:160px; margin-bottom:1.5rem; display:block; mix-blend-mode: multiply; margin-left: 55px;">
+        <img src="/Pictures/Oriental_2.png" alt="Oriental Artifacts Logo" class="hero-logo-img">
         <p class="hero-eyebrow">Chiang Mai, Thailand · Est. 2006</p>
         <h1 class="hero-title">Oriental<br><em>Artifacts</em></h1>
         <p class="hero-desc">Experience a curated collection of handcrafted artifacts, where tradition meets artistry and every piece embodies heritage, elegance, and craftsmanship.</p>
@@ -42,28 +42,16 @@
     <div class="strip">
       <div class="strip-inner">
         <template v-for="loop in 2" :key="loop">
-          <span class="strip-item">Handcrafted Carpets</span>
-          <span class="strip-sep">&#10022;</span>
-          <span class="strip-item">Kashmiri Textiles</span>
-          <span class="strip-sep">&#10022;</span>
-          <span class="strip-item">Artisan Jewelry</span>
-          <span class="strip-sep">&#10022;</span>
-          <span class="strip-item">Papier-Mâché Art</span>
-          <span class="strip-sep">&#10022;</span>
-          <span class="strip-item">Persian Rugs</span>
-          <span class="strip-sep">&#10022;</span>
-          <span class="strip-item">Silk Scarves</span>
-          <span class="strip-sep">&#10022;</span>
-          <span class="strip-item">Cultural Artifacts</span>
-          <span class="strip-sep">&#10022;</span>
-          <span class="strip-item">Pashmina Shawls</span>
-          <span class="strip-sep">&#10022;</span>
+          <template v-for="(item, idx) in marqueeItems" :key="`${loop}-${idx}`">
+            <span class="strip-item">{{ item }}</span>
+            <span class="strip-sep">&#10022;</span>
+          </template>
         </template>
       </div>
     </div>
 
     <!-- PRODUCTS -->
-    <section id="products">
+    <section ref="productsRef" id="products">
       <div class="container">
         <div class="products-header">
           <div>
@@ -87,7 +75,7 @@
     </section>
 
     <!-- ABOUT -->
-    <section id="about" style="background: var(--cream-dark);">
+    <section ref="aboutRef" id="about" class="about-section">
       <div class="container">
         <div class="about-grid">
           <div class="about-images">
@@ -101,18 +89,18 @@
 
           <div class="about-text">
             <p class="section-eyebrow">Who We Are</p>
-            <h2 class="section-title">A Legacy of<br><em style="font-style:italic; color:var(--gold-dark);">Fine Craft</em></h2>
+            <h2 class="section-title">A Legacy of<br><em>Fine Craft</em></h2>
             <div class="section-line"></div>
             <p>Oriental Artifacts is a Chiang Mai–based handicraft business with over 30 years of experience serving international customers. Specializing in authentic handmade carpets, textiles, jewelry, and cultural artifacts.</p>
             <p>The store showcases pieces crafted by skilled artisans across Asia and the Middle East. Each item reflects tradition, heritage, and timeless craftsmanship, making Oriental Artifacts a trusted destination for those seeking meaningful and high-quality handcrafted goods.</p>
-            <router-link to="/products" class="btn-primary" style="margin-top: 1rem; display:inline-block;">Explore Collection</router-link>
+            <router-link to="/products" class="btn-primary about-cta">Explore Collection</router-link>
           </div>
         </div>
       </div>
     </section>
 
     <!-- OUR RANGE -->
-    <section class="range-section" id="range">
+    <section ref="rangeRef" class="range-section" id="range">
       <div class="container">
         <div class="range-header">
           <div>
@@ -120,7 +108,7 @@
             <h2 class="section-title">Our Range</h2>
             <div class="section-line"></div>
           </div>
-          <router-link to="/products" class="btn-ghost" style="color:rgba(237,229,216,0.55); border-color:rgba(184,154,106,0.4);">View All &rarr;</router-link>
+          <router-link to="/products" class="btn-ghost range-header-link">View All &rarr;</router-link>
         </div>
         <div class="range-grid">
           <div class="range-card">
@@ -168,12 +156,12 @@
     </section>
 
     <!-- FAQ -->
-    <section id="faq">
+    <section ref="faqRef" id="faq">
       <div class="container">
-        <div style="text-align:center; margin-bottom:3.5rem;">
+        <div class="section-header-centered">
           <p class="section-eyebrow">Got Questions?</p>
           <h2 class="section-title">Frequently Asked</h2>
-          <div class="section-line" style="margin: 0 auto 0;"></div>
+          <div class="section-line section-line-centered"></div>
         </div>
         <div class="faq-grid">
           <div class="faq-item">
@@ -197,12 +185,12 @@
     </section>
 
     <!-- REVIEWS -->
-    <section id="reviews" class="reviews-section">
+    <section ref="reviewsRef" id="reviews" class="reviews-section">
       <div class="container">
-        <div style="text-align:center; margin-bottom:3rem;">
+        <div class="section-header-centered">
           <p class="section-eyebrow">What Our Customers Say</p>
           <h2 class="section-title">Reviews</h2>
-          <div class="section-line" style="margin: 0 auto 0;"></div>
+          <div class="section-line section-line-centered"></div>
         </div>
 
         <!-- Summary bar -->
@@ -213,21 +201,20 @@
               <span
                 v-for="i in 5"
                 :key="i"
-                class="star-icon"
-                :class="{ empty: i > Math.round(Number(avgScore)) }"
-                style="font-size:1.1rem;"
+                class="star-icon score-star"
+                :class="{ empty: isScoreStarEmpty(i) }"
               >&#9733;</span>
             </div>
             <span class="reviews-count">{{ totalReviewsCount }} reviews</span>
           </div>
           <div class="reviews-bars">
-            <div class="reviews-bar-row" v-for="star in [5,4,3,2,1]" :key="star">
+            <div class="reviews-bar-row" v-for="star in ratingStars" :key="star">
               <span class="reviews-bar-label">{{ star }}</span>
-              <span class="star-icon" style="font-size:0.75rem;">&#9733;</span>
+              <span class="star-icon bar-star">&#9733;</span>
               <div class="reviews-bar-track">
-                <div class="reviews-bar-fill" :style="{ width: getRatingPercentage(star) + '%' }"></div>
+                <div class="reviews-bar-fill" :class="getBarWidthClass(star)"></div>
               </div>
-              <span style="font-size:0.78rem; min-width:28px; color:var(--ink-soft);">{{ getRatingPercentage(star) }}%</span>
+              <span class="bar-percentage">{{ getRatingPercentage(star) }}%</span>
             </div>
           </div>
         </div>
@@ -239,9 +226,8 @@
               <span
                 v-for="i in 5"
                 :key="i"
-                class="star-icon"
-                :class="{ empty: i > r.rating }"
-                style="font-size:0.95rem;"
+                class="star-icon card-star"
+                :class="{ empty: isCardStarEmpty(i, r.rating) }"
               >&#9733;</span>
             </div>
             <p class="review-text">&ldquo;{{ r.text }}&rdquo;</p>
@@ -263,10 +249,10 @@
               v-for="val in 5"
               :key="val"
               class="star-pick"
-              :class="{ active: val <= (revHover || selectedRating) }"
-              @mouseover="revHover = val"
-              @mouseout="revHover = 0"
-              @click="selectedRating = val"
+              :class="{ active: isPickerStarActive(val) }"
+              @mouseover="setHoverRating(val)"
+              @mouseout="clearHoverRating"
+              @click="selectRating(val)"
             >&#9733;</span>
           </div>
           <div class="review-form-grid">
@@ -292,20 +278,20 @@
       <div class="photo-strip-header">
         <p class="section-eyebrow">Our Community</p>
         <h2 class="section-title">Happy Customers</h2>
-        <div class="section-line" style="margin: 0 auto;"></div>
+        <div class="section-line section-line-centered"></div>
       </div>
       <div class="photo-strip-outer">
         <div class="photo-strip-track">
-          <!-- Repeat twice for seamless infinite marquee scroll -->
           <template v-for="loop in 2" :key="loop">
-            <div class="customer-photo-card" v-for="n in 5" :key="`${loop}-${n}`">
+            <div class="customer-photo-card" v-for="n in customerPhotos" :key="`${loop}-${n}`">
               <img
+                v-if="!hasPhotoFailed(n)"
                 class="customer-photo-img"
                 :src="`/Pictures/Customers/customer_${n}.jpeg`"
                 alt="Happy customer"
-                @error="handleImageError"
+                @error="handlePhotoError(n)"
               >
-              <div class="customer-photo-img-placeholder" style="display:none;">
+              <div v-else class="customer-photo-img-placeholder">
                 <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <circle cx="24" cy="18" r="9" stroke="#b89a6a" stroke-width="1.5"/>
                   <path d="M6 42c0-9.941 8.059-18 18-18s18 8.059 18 18" stroke="#b89a6a" stroke-width="1.5"/>
@@ -318,13 +304,13 @@
     </section>
 
     <!-- CONTACT -->
-    <section id="contact" style="background: var(--cream-dark);">
+    <section ref="contactRef" id="contact" class="contact-section">
       <div class="container">
-        <div style="margin-bottom:3.5rem;">
+        <div class="contact-header">
           <p class="section-eyebrow">Get In Touch</p>
           <h2 class="section-title">Contact Us</h2>
           <div class="section-line"></div>
-          <p style="color:var(--ink-soft); max-width:500px; font-size:0.95rem;">Have a question or want to learn more about our products? Reach out to us and we'll get back to you promptly.</p>
+          <p class="contact-header-desc">Have a question or want to learn more about our products? Reach out to us and we'll get back to you promptly.</p>
         </div>
         <div class="contact-grid">
           <form class="contact-form" @submit.prevent="handleContactSubmit">
@@ -351,7 +337,7 @@
               <textarea class="form-textarea" v-model="contactMessage" placeholder="Tell us about your inquiry…"></textarea>
             </div>
             <button class="form-btn" type="submit">Send Message</button>
-            <p v-show="formSuccess" style="color:var(--gold); font-size:0.88rem; margin-top:0.5rem;">Thank you! We'll be in touch soon.</p>
+            <p v-show="formSuccess" class="form-success-msg">Thank you! We'll be in touch soon.</p>
           </form>
 
           <div class="contact-info">
@@ -371,9 +357,7 @@
             </div>
             <iframe
               src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d500!2d99.0597971!3d18.7746941!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x30da2fdf05266b83:0x2535a0e1209818e3!2sOriental+Artifacts+Co.Ltd.!5e0!3m2!1sen!2sth!4v1"
-              width="100%"
-              height="200"
-              style="border:0; display:block;"
+              class="map-frame"
               allowfullscreen=""
               loading="lazy"
               referrerpolicy="no-referrer-when-downgrade"
@@ -435,7 +419,39 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { drawProduct } from '../utils/svgProducts';
 
+const productsRef = ref(null);
+const aboutRef = ref(null);
+const rangeRef = ref(null);
+const faqRef = ref(null);
+const reviewsRef = ref(null);
+const contactRef = ref(null);
+
+const sectionRefs = {
+  products: productsRef,
+  about: aboutRef,
+  range: rangeRef,
+  faq: faqRef,
+  reviews: reviewsRef,
+  contact: contactRef
+};
+
 const navScrolled = ref(false);
+
+const marqueeItems = [
+  'Handcrafted Carpets',
+  'Kashmiri Textiles',
+  'Artisan Jewelry',
+  'Papier-Mâché Art',
+  'Persian Rugs',
+  'Silk Scarves',
+  'Cultural Artifacts',
+  'Pashmina Shawls'
+];
+
+const customerPhotos = [1, 2, 3, 4, 5];
+const failedPhotos = ref({});
+
+const ratingStars = [5, 4, 3, 2, 1];
 
 const featuredProducts = [
   { name: "Handwoven Silk Kashan Rug", type: "carpet", color: "#8a2b2b", accent: "#d4af37" },
@@ -456,9 +472,25 @@ const SEED_REVIEWS = [
 ];
 
 const reviews = ref([...SEED_REVIEWS]);
-const avgScore = ref('5.0');
-const totalReviewsCount = ref(SEED_REVIEWS.length);
 const sheetRatings = ref([]);
+
+const allRatings = computed(() => {
+  return [...reviews.value.map(r => r.rating), ...sheetRatings.value];
+});
+
+const avgScore = computed(() => {
+  if (!allRatings.value.length) return '5.0';
+  const sum = allRatings.value.reduce((total, r) => total + r, 0);
+  return (sum / allRatings.value.length).toFixed(1);
+});
+
+const totalReviewsCount = computed(() => {
+  return allRatings.value.length;
+});
+
+const roundedAvgScore = computed(() => {
+  return Math.round(Number(avgScore.value));
+});
 
 const displayedReviews = computed(() => {
   return [...reviews.value].reverse().slice(0, 6);
@@ -480,19 +512,49 @@ const formSuccess = ref(false);
 
 const SHEET_URL = 'https://script.google.com/macros/s/AKfycbzk4MiVWsGbyriyMERr4x-YFWIAdXnbv6d2d1q6e70ZQ23vdQy7vMcCZfWB5fDOdSDS8g/exec';
 
-function updateReviewsSummary() {
-  const allRatings = [...reviews.value.map(r => r.rating), ...sheetRatings.value];
-  if (!allRatings.length) return;
-  const avg = allRatings.reduce((s, r) => s + r, 0) / allRatings.length;
-  avgScore.value = avg.toFixed(1);
-  totalReviewsCount.value = allRatings.length;
+function isScoreStarEmpty(starIndex) {
+  return starIndex > roundedAvgScore.value;
+}
+
+function isCardStarEmpty(starIndex, rating) {
+  return starIndex > rating;
+}
+
+function isPickerStarActive(val) {
+  const current = revHover.value || selectedRating.value;
+  return val <= current;
+}
+
+function setHoverRating(val) {
+  revHover.value = val;
+}
+
+function clearHoverRating() {
+  revHover.value = 0;
+}
+
+function selectRating(val) {
+  selectedRating.value = val;
 }
 
 function getRatingPercentage(star) {
-  const allRatings = [...reviews.value.map(r => r.rating), ...sheetRatings.value];
-  if (!allRatings.length) return 0;
-  const count = allRatings.filter(r => r === star).length;
-  return Math.round((count / allRatings.length) * 100);
+  if (!allRatings.value.length) return 0;
+  const count = allRatings.value.filter(r => r === star).length;
+  return Math.round((count / allRatings.value.length) * 100);
+}
+
+function getBarWidthClass(star) {
+  const pct = getRatingPercentage(star);
+  const stepped = Math.round(pct / 5) * 5;
+  return `bar-width-${stepped}`;
+}
+
+function handlePhotoError(photoId) {
+  failedPhotos.value[photoId] = true;
+}
+
+function hasPhotoFailed(photoId) {
+  return Boolean(failedPhotos.value[photoId]);
 }
 
 function submitReview() {
@@ -518,8 +580,6 @@ function submitReview() {
   try {
     localStorage.setItem('oa_reviews', JSON.stringify(reviews.value));
   } catch {}
-
-  updateReviewsSummary();
 
   revName.value = '';
   revLocation.value = '';
@@ -556,17 +616,10 @@ async function handleContactSubmit() {
   }
 }
 
-function handleImageError(e) {
-  e.target.style.display = 'none';
-  if (e.target.nextElementSibling) {
-    e.target.nextElementSibling.style.display = 'flex';
-  }
-}
-
 function scrollToSection(id) {
-  const el = document.getElementById(id);
-  if (el) {
-    el.scrollIntoView({ behavior: 'smooth' });
+  const target = sectionRefs[id]?.value;
+  if (target) {
+    target.scrollIntoView({ behavior: 'smooth' });
   }
 }
 
@@ -583,14 +636,12 @@ onMounted(() => {
       reviews.value = JSON.parse(stored);
     }
   } catch {}
-  updateReviewsSummary();
 
   fetch(SHEET_URL)
     .then(r => r.json())
     .then(data => {
       if (data && data.count > 0) {
         sheetRatings.value = Array(data.count).fill(Math.round(data.avg));
-        updateReviewsSummary();
       }
     })
     .catch(() => {});
@@ -621,6 +672,14 @@ onUnmounted(() => {
   z-index: 2;
 }
 
+.hero-logo-img {
+  width: 160px;
+  margin-bottom: 1.5rem;
+  display: block;
+  mix-blend-mode: multiply;
+  margin-left: 55px;
+}
+
 .hero-eyebrow {
   font-size: 0.72rem;
   letter-spacing: 0.22em;
@@ -638,10 +697,6 @@ onUnmounted(() => {
   color: var(--ink);
   margin-bottom: 1.8rem;
   letter-spacing: -0.01em;
-}
-.hero-title em {
-  font-style: italic;
-  color: var(--gold-dark);
 }
 
 .hero-desc {
@@ -793,6 +848,10 @@ onUnmounted(() => {
 }
 
 /* ABOUT */
+.about-section {
+  background: var(--cream-dark);
+}
+
 .about-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -863,6 +922,11 @@ onUnmounted(() => {
   margin-bottom: 1.4rem;
 }
 
+.about-cta {
+  margin-top: 1rem;
+  display: inline-block;
+}
+
 /* RANGE */
 .range-section {
   background: var(--ink);
@@ -880,6 +944,11 @@ onUnmounted(() => {
   justify-content: space-between;
   align-items: flex-end;
   margin-bottom: 3.5rem;
+}
+
+.range-header-link {
+  color: rgba(237,229,216,0.55);
+  border-color: rgba(184,154,106,0.4);
 }
 
 .range-grid {
@@ -993,10 +1062,18 @@ onUnmounted(() => {
 }
 .star-icon {
   color: var(--gold);
-  font-size: 1.1rem;
 }
 .star-icon.empty {
   color: rgba(184,154,106,0.3);
+}
+.score-star {
+  font-size: 1.1rem;
+}
+.bar-star {
+  font-size: 0.75rem;
+}
+.card-star {
+  font-size: 0.95rem;
 }
 .reviews-count {
   font-size: 0.75rem;
@@ -1031,9 +1108,38 @@ onUnmounted(() => {
   border-radius: 2px;
   transition: width 0.6s ease;
 }
+
+/* Bar width classes */
+.bar-width-0 { width: 0%; }
+.bar-width-5 { width: 5%; }
+.bar-width-10 { width: 10%; }
+.bar-width-15 { width: 15%; }
+.bar-width-20 { width: 20%; }
+.bar-width-25 { width: 25%; }
+.bar-width-30 { width: 30%; }
+.bar-width-35 { width: 35%; }
+.bar-width-40 { width: 40%; }
+.bar-width-45 { width: 45%; }
+.bar-width-50 { width: 50%; }
+.bar-width-55 { width: 55%; }
+.bar-width-60 { width: 60%; }
+.bar-width-65 { width: 65%; }
+.bar-width-70 { width: 70%; }
+.bar-width-75 { width: 75%; }
+.bar-width-80 { width: 80%; }
+.bar-width-85 { width: 85%; }
+.bar-width-90 { width: 90%; }
+.bar-width-95 { width: 95%; }
+.bar-width-100 { width: 100%; }
+
 .reviews-bar-label {
   min-width: 14px;
   text-align: right;
+}
+.bar-percentage {
+  font-size: 0.78rem;
+  min-width: 28px;
+  color: var(--ink-soft);
 }
 
 .reviews-grid {
@@ -1169,7 +1275,7 @@ onUnmounted(() => {
 }
 .review-form-input::placeholder,
 .review-form-textarea::placeholder {
-  color: rgba(122,111,98,0.4);
+  color: rgba(122, 111, 98, 0.4);
 }
 .review-form-textarea {
   resize: none;

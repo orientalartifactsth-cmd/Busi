@@ -50,6 +50,10 @@ nav {
   transition: background 0.3s, box-shadow 0.3s;
 }
 
+nav.nav-scrolled {
+  box-shadow: 0 2px 20px rgba(26, 22, 18, 0.08);
+}
+
 .nav-logo {
   font-family: var(--serif);
   font-size: 1.5rem;
@@ -63,6 +67,12 @@ nav {
 }
 .nav-logo span {
   color: var(--gold);
+}
+
+.nav-logo-img {
+  height: 50px;
+  width: 100px;
+  object-fit: cover;
 }
 
 .nav-links {
@@ -170,6 +180,11 @@ section {
   letter-spacing: -0.01em;
 }
 
+.section-title em {
+  font-style: italic;
+  color: var(--gold-dark);
+}
+
 .section-line {
   width: 48px;
   height: 1px;
@@ -177,7 +192,31 @@ section {
   margin-bottom: 1.5rem;
 }
 
+.section-header-centered {
+  text-align: center;
+  margin-bottom: 3.5rem;
+}
+
+.section-line-centered {
+  margin-left: auto;
+  margin-right: auto;
+}
+
 /* ─── CONTACT SECTION ─── */
+.contact-section {
+  background: var(--cream-dark);
+}
+
+.contact-header {
+  margin-bottom: 3.5rem;
+}
+
+.contact-header-desc {
+  color: var(--ink-soft);
+  max-width: 500px;
+  font-size: 0.95rem;
+}
+
 .contact-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -257,6 +296,12 @@ section {
   background: var(--gold);
 }
 
+.form-success-msg {
+  color: var(--gold);
+  font-size: 0.88rem;
+  margin-top: 0.5rem;
+}
+
 .contact-info h3 {
   font-family: var(--serif);
   font-size: 1.8rem;
@@ -282,6 +327,22 @@ section {
   color: var(--gold);
   flex-shrink: 0;
   margin-top: 2px;
+}
+
+.map-frame {
+  width: 100%;
+  height: 200px;
+  border: 0;
+  display: block;
+  margin-top: 2rem;
+}
+
+/* ─── PRODUCT SVG ART CONTAINER ─── */
+.product-art svg,
+.qv-img-wrap svg {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 /* ─── FOOTER ─── */

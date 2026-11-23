@@ -1,9 +1,9 @@
 <template>
-  <div class="products-page">
+  <div class="products-page" :class="{ 'modal-open': qvOpen }">
     <!-- NAV -->
-    <nav :style="{ boxShadow: navScrolled ? '0 2px 20px rgba(26,22,18,0.08)' : 'none' }">
+    <nav :class="{ 'nav-scrolled': navScrolled }">
       <router-link to="/" class="nav-logo">
-        <img src="/Pictures/Oriental_Logo.png" alt="Oriental Artifacts Logo" style="height:50px; width:100px; object-fit:cover;">
+        <img src="/Pictures/Oriental_Logo.png" alt="Oriental Artifacts Logo" class="nav-logo-img">
       </router-link>
       <ul class="nav-links">
         <li><router-link to="/">Home</router-link></li>
@@ -23,7 +23,7 @@
         <h1 class="page-title">Our <em>Collection</em></h1>
         <div class="page-line"></div>
       </div>
-      <p class="results-count">Showing {{ filteredProducts.length }} product{{ filteredProducts.length !== 1 ? 's' : '' }}</p>
+      <p class="results-count">{{ resultsCountText }}</p>
     </div>
 
     <!-- FILTER BAR -->
@@ -33,8 +33,8 @@
         v-for="f in filters"
         :key="f.value"
         class="filter-btn"
-        :class="{ active: currentFilter === f.value }"
-        @click="currentFilter = f.value"
+        :class="{ active: isFilterActive(f.value) }"
+        @click="selectFilter(f.value)"
       >{{ f.label }}</button>
       <div class="sort-wrap">
         <span class="sort-label">Sort:</span>
@@ -107,13 +107,13 @@
     </div>
 
     <!-- CONTACT -->
-    <section id="contact" style="background: var(--cream-dark);">
+    <section ref="contactRef" id="contact" class="contact-section">
       <div class="container">
-        <div style="margin-bottom:3.5rem;">
+        <div class="contact-header">
           <p class="section-eyebrow">Get In Touch</p>
           <h2 class="section-title">Contact Us</h2>
           <div class="section-line"></div>
-          <p style="color:var(--ink-soft); max-width:500px; font-size:0.95rem;">Have a question or want to learn more about our products? Reach out to us and we'll get back to you promptly.</p>
+          <p class="contact-header-desc">Have a question or want to learn more about our products? Reach out to us and we'll get back to you promptly.</p>
         </div>
         <div class="contact-grid">
           <form class="contact-form" @submit.prevent="handleSubmit">
@@ -140,7 +140,7 @@
               <textarea class="form-textarea" v-model="contactForm.message" placeholder="Tell us about your inquiry…"></textarea>
             </div>
             <button class="form-btn" type="submit">Send Message</button>
-            <p v-show="formSuccess" style="color:var(--gold); font-size:0.88rem; margin-top:0.5rem;">Thank you! We'll be in touch soon.</p>
+            <p v-show="formSuccess" class="form-success-msg">Thank you! We'll be in touch soon.</p>
           </form>
 
           <div class="contact-info">
@@ -160,9 +160,7 @@
             </div>
             <iframe
               src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d500!2d99.0597971!3d18.7746941!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x30da2fdf05266b83:0x2535a0e1209818e3!2sOriental+Artifacts+Co.Ltd.!5e0!3m2!1sen!2sth!4v1"
-              width="100%"
-              height="200"
-              style="border:0; display:block; margin-top:2rem;"
+              class="map-frame"
               allowfullscreen=""
               loading="lazy"
               referrerpolicy="no-referrer-when-downgrade"
@@ -224,6 +222,7 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { drawProduct } from '../utils/svgProducts';
 
+const contactRef = ref(null);
 const navScrolled = ref(false);
 const currentFilter = ref('all');
 const currentSort = ref('default');
@@ -297,6 +296,19 @@ const filteredProducts = computed(() => {
   return list;
 });
 
+const resultsCountText = computed(() => {
+  const count = filteredProducts.value.length;
+  return `Showing ${count} product${count !== 1 ? 's' : ''}`;
+});
+
+function selectFilter(cat) {
+  currentFilter.value = cat;
+}
+
+function isFilterActive(cat) {
+  return currentFilter.value === cat;
+}
+
 function formatCategory(cat) {
   const mapping = {
     'carpet-rug': 'Carpets/Rugs',
@@ -313,18 +325,15 @@ function formatCategory(cat) {
 function openQuickView(p) {
   qvProduct.value = p;
   qvOpen.value = true;
-  document.body.style.overflow = 'hidden';
 }
 
 function closeQuickView() {
   qvOpen.value = false;
-  document.body.style.overflow = '';
 }
 
 function scrollToContact() {
-  const el = document.getElementById('contact');
-  if (el) {
-    el.scrollIntoView({ behavior: 'smooth' });
+  if (contactRef.value) {
+    contactRef.value.scrollIntoView({ behavior: 'smooth' });
   }
 }
 
@@ -372,17 +381,20 @@ function handleScroll() {
 
 onMounted(() => {
   window.addEventListener('scroll', handleScroll);
-  document.addEventListener('keydown', handleKeydown);
+  window.addEventListener('keydown', handleKeydown);
 });
 
 onUnmounted(() => {
   window.removeEventListener('scroll', handleScroll);
-  document.removeEventListener('keydown', handleKeydown);
-  document.body.style.overflow = '';
+  window.removeEventListener('keydown', handleKeydown);
 });
 </script>
 
 <style scoped>
+.products-page.modal-open {
+  overflow: hidden;
+}
+
 /* PAGE HEADER */
 .page-header {
   padding: 8rem 4rem 3rem;
