@@ -32,7 +32,11 @@
 
       <div v-for="section in policySections" :key="section.title" class="section">
         <h2 class="section-title">{{ section.title }}</h2>
-        <p v-for="(para, i) in section.paragraphs" :key="i" v-html="para"></p>
+        <p v-for="(para, i) in section.paragraphs" :key="i">
+          {{ para.text }}
+          <router-link v-if="para.linkText" :to="para.linkTo" class="inline-link">{{ para.linkText }}</router-link>
+          <template v-if="para.after">{{ para.after }}</template>
+        </p>
       </div>
     </div>
 
@@ -93,46 +97,46 @@ const policySections = [
   {
     title: 'Who We Are',
     paragraphs: [
-      'Oriental Artifacts is a curated collection of handcrafted goods based in Chiang Mai, Thailand. We source authentic artifacts, textiles, and decorative pieces from skilled artisans across Southeast Asia and beyond.',
-      'If you have any questions about this policy, please reach out via our <a class="inline-link" href="/#contact">contact form</a>.'
+      { text: 'Oriental Artifacts is a curated collection of handcrafted goods based in Chiang Mai, Thailand. We source authentic artifacts, textiles, and decorative pieces from skilled artisans across Southeast Asia and beyond.' },
+      { text: 'If you have any questions about this policy, please reach out via our ', linkText: 'contact form', linkTo: '/#contact', after: '.' }
     ]
   },
   {
     title: 'What Information We Collect',
     paragraphs: [
-      'We only collect personal information that you choose to provide through our contact form. This may include your name, email address, phone number, and the message you send us.',
-      'We do not collect any payment information, as we do not process sales through this website.'
+      { text: 'We collect personal information that you voluntarily provide through our contact form (name, email address, phone number, and message) as well as information you choose to submit in our customer review form (your name, optional location, star rating, and review text).' },
+      { text: 'We do not collect any payment information, as we do not process sales through this website.' }
     ]
   },
   {
     title: 'How We Use Your Information',
     paragraphs: [
-      'The information you submit via our contact form is used solely to respond to your inquiry. We may follow up by email or phone to discuss your interest in our products.',
-      'We will never use your contact details to send unsolicited marketing messages, and we will never share or sell your personal information to third parties.'
+      { text: 'Contact form submissions are delivered via Formspree and used solely to respond to your inquiry by email or phone. Customer review submissions are stored in Google Sheets and saved locally in your browser (localStorage) to display ratings and feedback on the site.' },
+      { text: 'We will never use your contact details to send unsolicited marketing messages, and we will never sell your personal information to third parties.' }
     ]
   },
   {
     title: 'How We Store Your Information',
     paragraphs: [
-      'Your inquiry details are handled securely and accessed only by our team. We retain your contact information only for as long as necessary to handle your inquiry and any follow-up communication.'
+      { text: 'Your inquiry details are handled securely and accessed only by our team. We retain your contact information only for as long as necessary to handle your inquiry and any follow-up communication.' }
     ]
   },
   {
-    title: 'Cookies & Analytics',
+    title: 'Third-Party Services & Local Storage',
     paragraphs: [
-      'Our website does not currently use tracking cookies or third-party analytics tools. If this changes in the future, this policy will be updated accordingly.'
+      { text: 'Our website does not run third-party advertising trackers or analytics cookies. However, your browser connects to third-party services when loading Google Fonts, displaying our embedded Google Maps showroom location, submitting contact inquiries via Formspree, or submitting and loading review counts via Google Apps Script. Reviews you submit are also saved in your browser localStorage under oa_reviews.' }
     ]
   },
   {
     title: 'Your Rights',
     paragraphs: [
-      'You have the right to ask what personal information we hold about you, to request that we correct or delete it, or to ask us to stop using it. To make any such request, please contact us through our <a class="inline-link" href="/#contact">contact page</a>.'
+      { text: 'You have the right to ask what personal information we hold about you, to request that we correct or delete it, or to ask us to stop using it. To make any such request, please contact us through our ', linkText: 'contact page', linkTo: '/#contact', after: '.' }
     ]
   },
   {
     title: 'Changes to This Policy',
     paragraphs: [
-      'We may update this Privacy Policy from time to time. Any changes will be reflected on this page with a revised date at the top.'
+      { text: 'We may update this Privacy Policy from time to time. Any changes will be reflected on this page with a revised date at the top.' }
     ]
   }
 ];

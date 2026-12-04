@@ -55,7 +55,9 @@
           class="product-card"
         >
           <div class="product-img-wrap">
-            <div class="product-art" v-html="drawProduct(p.type, p.color, p.accent)"></div>
+            <div class="product-art">
+              <ProductArt :type="p.type" :color="p.color" :accent="p.accent" />
+            </div>
             <div class="product-overlay">
               <button class="product-qv" @click.stop="openQuickView(p)">Quick View</button>
             </div>
@@ -82,7 +84,9 @@
       aria-label="Quick View"
     >
       <button class="qv-close" @click="closeQuickView" aria-label="Close">&times;</button>
-      <div class="qv-img-wrap" v-if="qvProduct" v-html="drawProduct(qvProduct.type, qvProduct.color, qvProduct.accent)"></div>
+      <div class="qv-img-wrap" v-if="qvProduct">
+        <ProductArt :type="qvProduct.type" :color="qvProduct.color" :accent="qvProduct.accent" />
+      </div>
       <div class="qv-body" v-if="qvProduct">
         <p class="qv-eyebrow">{{ formatCategory(qvProduct.category) }}</p>
         <h2 class="qv-name">{{ qvProduct.name }}</h2>
@@ -117,30 +121,34 @@
         </div>
         <div class="contact-grid">
           <form class="contact-form" @submit.prevent="handleSubmit">
+            <div class="hp-field" aria-hidden="true">
+              <input v-model="contactForm.honeypot" type="text" name="_gotcha" tabindex="-1" autocomplete="off">
+            </div>
             <div class="form-row">
               <div class="form-group">
                 <label class="form-label">First Name *</label>
-                <input class="form-input" v-model="contactForm.firstName" type="text" placeholder="Your first name" required>
+                <input class="form-input" v-model="contactForm.firstName" type="text" maxlength="80" placeholder="Your first name" required>
               </div>
               <div class="form-group">
                 <label class="form-label">Last Name *</label>
-                <input class="form-input" v-model="contactForm.lastName" type="text" placeholder="Your last name" required>
+                <input class="form-input" v-model="contactForm.lastName" type="text" maxlength="80" placeholder="Your last name" required>
               </div>
             </div>
             <div class="form-group">
               <label class="form-label">Email *</label>
-              <input class="form-input" v-model="contactForm.email" type="email" placeholder="your@email.com" required>
+              <input class="form-input" v-model="contactForm.email" type="email" maxlength="160" placeholder="your@email.com" required>
             </div>
             <div class="form-group">
               <label class="form-label">Phone</label>
-              <input class="form-input" v-model="contactForm.phone" type="tel" placeholder="+1 000 000 0000">
+              <input class="form-input" v-model="contactForm.phone" type="tel" maxlength="40" placeholder="+1 000 000 0000">
             </div>
             <div class="form-group">
               <label class="form-label">Message</label>
-              <textarea class="form-textarea" v-model="contactForm.message" placeholder="Tell us about your inquiry…"></textarea>
+              <textarea class="form-textarea" v-model="contactForm.message" maxlength="2000" placeholder="Tell us about your inquiry…"></textarea>
             </div>
-            <button class="form-btn" type="submit">Send Message</button>
-            <p v-show="formSuccess" class="form-success-msg">Thank you! We'll be in touch soon.</p>
+            <button class="form-btn" type="submit" :disabled="isSubmitting">{{ isSubmitting ? 'Sending…' : 'Send Message' }}</button>
+            <p v-if="formSuccess" class="form-success-msg">Thank you! We'll be in touch soon.</p>
+            <p v-if="formError" class="form-error-msg">{{ formError }}</p>
           </form>
 
           <div class="contact-info">
@@ -220,7 +228,8 @@
 
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue';
-import { drawProduct } from '../utils/svgProducts';
+import ProductArt from '../components/ProductArt.vue';
+import { submitContactForm } from '../utils/contactForm';
 
 const contactRef = ref(null);
 const navScrolled = ref(false);
@@ -229,13 +238,16 @@ const currentSort = ref('default');
 const qvOpen = ref(false);
 const qvProduct = ref(null);
 const formSuccess = ref(false);
+const formError = ref('');
+const isSubmitting = ref(false);
 
 const contactForm = ref({
   firstName: '',
   lastName: '',
   email: '',
   phone: '',
-  message: ''
+  message: '',
+  honeypot: ''
 });
 
 const filters = [
@@ -346,26 +358,19 @@ function enquireProduct() {
 }
 
 async function handleSubmit() {
-  const data = new FormData();
-  data.append('first_name', contactForm.value.firstName);
-  data.append('last_name', contactForm.value.lastName);
-  data.append('email', contactForm.value.email);
-  data.append('phone', contactForm.value.phone);
-  data.append('message', contactForm.value.message);
+  if (isSubmitting.value) return;
+  formSuccess.value = false;
+  formError.value = '';
+  isSubmitting.value = true;
 
-  try {
-    const res = await fetch('https://formspree.io/f/xjgdazzz', {
-      method: 'POST',
-      body: data,
-      headers: { 'Accept': 'application/json' }
-    });
-    if (res.ok) {
-      formSuccess.value = true;
-      contactForm.value = { firstName: '', lastName: '', email: '', phone: '', message: '' };
-    }
-  } catch {
+  const result = await submitContactForm(contactForm.value);
+  isSubmitting.value = false;
+
+  if (result.ok) {
     formSuccess.value = true;
-    contactForm.value = { firstName: '', lastName: '', email: '', phone: '', message: '' };
+    contactForm.value = { firstName: '', lastName: '', email: '', phone: '', message: '', honeypot: '' };
+  } else {
+    formError.value = result.error;
   }
 }
 

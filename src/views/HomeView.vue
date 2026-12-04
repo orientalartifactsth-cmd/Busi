@@ -65,7 +65,9 @@
         <div class="products-grid">
           <div class="product-card" v-for="p in featuredProducts" :key="p.name">
             <div class="product-img-wrap">
-              <div class="product-art" v-html="drawProduct(p.type, p.color, p.accent)"></div>
+              <div class="product-art">
+                <ProductArt :type="p.type" :color="p.color" :accent="p.accent" />
+              </div>
               <div class="product-overlay"></div>
             </div>
             <p class="product-name">{{ p.name }}</p>
@@ -255,20 +257,24 @@
               @click="selectRating(val)"
             >&#9733;</span>
           </div>
+          <div class="hp-field" aria-hidden="true">
+            <input v-model="revHoneypot" type="text" tabindex="-1" autocomplete="off">
+          </div>
           <div class="review-form-grid">
             <div class="review-form-group">
               <label class="review-form-label">Your Name *</label>
-              <input class="review-form-input" v-model="revName" type="text" placeholder="e.g. Sophie M." required>
+              <input class="review-form-input" v-model="revName" type="text" maxlength="80" placeholder="e.g. Sophie M." required>
             </div>
             <div class="review-form-group">
               <label class="review-form-label">Where are you from?</label>
-              <input class="review-form-input" v-model="revLocation" type="text" placeholder="e.g. Paris, France">
+              <input class="review-form-input" v-model="revLocation" type="text" maxlength="80" placeholder="e.g. Paris, France">
             </div>
           </div>
-          <textarea class="review-form-textarea" v-model="revText" placeholder="Tell others about your experience with Oriental Artifacts…"></textarea>
+          <textarea class="review-form-textarea" v-model="revText" maxlength="1000" placeholder="Tell others about your experience with Oriental Artifacts…"></textarea>
           <br>
           <button class="review-form-btn" @click="submitReview">Post Review</button>
-          <p class="review-success" v-show="revSuccess">Thank you! Your review has been posted.</p>
+          <p class="review-success" v-if="revSuccess">Thank you! Your review has been posted.</p>
+          <p class="review-error" v-if="revError">{{ revError }}</p>
         </div>
       </div>
     </section>
@@ -314,30 +320,34 @@
         </div>
         <div class="contact-grid">
           <form class="contact-form" @submit.prevent="handleContactSubmit">
+            <div class="hp-field" aria-hidden="true">
+              <input v-model="contactHoneypot" type="text" name="_gotcha" tabindex="-1" autocomplete="off">
+            </div>
             <div class="form-row">
               <div class="form-group">
                 <label class="form-label">First Name *</label>
-                <input class="form-input" v-model="contactFirstName" type="text" placeholder="Your first name" required>
+                <input class="form-input" v-model="contactFirstName" type="text" maxlength="80" placeholder="Your first name" required>
               </div>
               <div class="form-group">
                 <label class="form-label">Last Name *</label>
-                <input class="form-input" v-model="contactLastName" type="text" placeholder="Your last name" required>
+                <input class="form-input" v-model="contactLastName" type="text" maxlength="80" placeholder="Your last name" required>
               </div>
             </div>
             <div class="form-group">
               <label class="form-label">Email *</label>
-              <input class="form-input" v-model="contactEmail" type="email" placeholder="your@email.com" required>
+              <input class="form-input" v-model="contactEmail" type="email" maxlength="160" placeholder="your@email.com" required>
             </div>
             <div class="form-group">
               <label class="form-label">Phone</label>
-              <input class="form-input" v-model="contactPhone" type="tel" placeholder="+1 000 000 0000">
+              <input class="form-input" v-model="contactPhone" type="tel" maxlength="40" placeholder="+1 000 000 0000">
             </div>
             <div class="form-group">
               <label class="form-label">Message</label>
-              <textarea class="form-textarea" v-model="contactMessage" placeholder="Tell us about your inquiry…"></textarea>
+              <textarea class="form-textarea" v-model="contactMessage" maxlength="2000" placeholder="Tell us about your inquiry…"></textarea>
             </div>
-            <button class="form-btn" type="submit">Send Message</button>
-            <p v-show="formSuccess" class="form-success-msg">Thank you! We'll be in touch soon.</p>
+            <button class="form-btn" type="submit" :disabled="isSubmitting">{{ isSubmitting ? 'Sending…' : 'Send Message' }}</button>
+            <p v-if="formSuccess" class="form-success-msg">Thank you! We'll be in touch soon.</p>
+            <p v-if="formError" class="form-error-msg">{{ formError }}</p>
           </form>
 
           <div class="contact-info">
@@ -417,7 +427,8 @@
 
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue';
-import { drawProduct } from '../utils/svgProducts';
+import ProductArt from '../components/ProductArt.vue';
+import { submitContactForm } from '../utils/contactForm';
 
 const productsRef = ref(null);
 const aboutRef = ref(null);
@@ -472,20 +483,18 @@ const SEED_REVIEWS = [
 ];
 
 const reviews = ref([...SEED_REVIEWS]);
-const sheetRatings = ref([]);
+const sheetSummary = ref({ count: 0, roundedAvg: 0 });
 
-const allRatings = computed(() => {
-  return [...reviews.value.map(r => r.rating), ...sheetRatings.value];
+const totalReviewsCount = computed(() => {
+  return reviews.value.length + sheetSummary.value.count;
 });
 
 const avgScore = computed(() => {
-  if (!allRatings.value.length) return '5.0';
-  const sum = allRatings.value.reduce((total, r) => total + r, 0);
-  return (sum / allRatings.value.length).toFixed(1);
-});
-
-const totalReviewsCount = computed(() => {
-  return allRatings.value.length;
+  const total = totalReviewsCount.value;
+  if (!total) return '5.0';
+  const localSum = reviews.value.reduce((sum, r) => sum + r.rating, 0);
+  const remoteSum = sheetSummary.value.count * sheetSummary.value.roundedAvg;
+  return ((localSum + remoteSum) / total).toFixed(1);
 });
 
 const roundedAvgScore = computed(() => {
@@ -501,14 +510,19 @@ const revHover = ref(0);
 const revName = ref('');
 const revLocation = ref('');
 const revText = ref('');
+const revHoneypot = ref('');
 const revSuccess = ref(false);
+const revError = ref('');
 
 const contactFirstName = ref('');
 const contactLastName = ref('');
 const contactEmail = ref('');
 const contactPhone = ref('');
 const contactMessage = ref('');
+const contactHoneypot = ref('');
 const formSuccess = ref(false);
+const formError = ref('');
+const isSubmitting = ref(false);
 
 const SHEET_URL = 'https://script.google.com/macros/s/AKfycbzk4MiVWsGbyriyMERr4x-YFWIAdXnbv6d2d1q6e70ZQ23vdQy7vMcCZfWB5fDOdSDS8g/exec';
 
@@ -538,9 +552,13 @@ function selectRating(val) {
 }
 
 function getRatingPercentage(star) {
-  if (!allRatings.value.length) return 0;
-  const count = allRatings.value.filter(r => r === star).length;
-  return Math.round((count / allRatings.value.length) * 100);
+  const total = totalReviewsCount.value;
+  if (!total) return 0;
+  let count = reviews.value.filter(r => r.rating === star).length;
+  if (sheetSummary.value.count > 0 && sheetSummary.value.roundedAvg === star) {
+    count += sheetSummary.value.count;
+  }
+  return Math.round((count / total) * 100);
 }
 
 function getBarWidthClass(star) {
@@ -557,25 +575,68 @@ function hasPhotoFailed(photoId) {
   return Boolean(failedPhotos.value[photoId]);
 }
 
-function submitReview() {
-  const name = revName.value.trim();
-  const text = revText.value.trim();
-  if (!name) { alert('Please enter your name.'); return; }
-  if (!selectedRating.value) { alert('Please select a star rating.'); return; }
-  if (!text) { alert('Please write a short review.'); return; }
+function sanitizeSheetCell(val) {
+  const str = String(val || '').trim();
+  return /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+}
 
-  const location = revLocation.value.trim();
+function parseStoredReviews(raw) {
+  try {
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return null;
+    const valid = parsed
+      .filter(r => r && typeof r.name === 'string' && r.name.trim() && typeof r.text === 'string' && r.text.trim())
+      .map(r => {
+        const numericRating = Number(r.rating);
+        const rating = Number.isFinite(numericRating) ? Math.min(Math.max(Math.round(numericRating), 1), 5) : 5;
+        return {
+          name: r.name.trim().slice(0, 80),
+          location: typeof r.location === 'string' ? r.location.trim().slice(0, 80) : '',
+          rating,
+          date: typeof r.date === 'string' ? r.date.slice(0, 40) : '',
+          text: r.text.trim().slice(0, 1000)
+        };
+      });
+    return valid.length ? valid : null;
+  } catch {
+    return null;
+  }
+}
+
+function submitReview() {
+  revError.value = '';
+  revSuccess.value = false;
+
+  if (revHoneypot.value.trim().length > 0) {
+    revSuccess.value = true;
+    return;
+  }
+
+  const name = revName.value.trim().slice(0, 80);
+  const text = revText.value.trim().slice(0, 1000);
+  if (!name) { revError.value = 'Please enter your name.'; return; }
+  if (!selectedRating.value) { revError.value = 'Please select a star rating.'; return; }
+  if (!text) { revError.value = 'Please write a short review.'; return; }
+
+  const location = revLocation.value.trim().slice(0, 80);
+  const rating = Math.min(Math.max(Math.round(selectedRating.value), 1), 5);
   const now = new Date();
   const date = now.toLocaleString('en-US', { month: 'long', year: 'numeric' });
 
-  // Post to Google Sheets
+  // Post to Google Sheets with spreadsheet-formula sanitization
   fetch(SHEET_URL, {
     method: 'POST',
     mode: 'no-cors',
-    body: JSON.stringify({ name, location, rating: selectedRating.value, date, text }),
+    body: JSON.stringify({
+      name: sanitizeSheetCell(name),
+      location: sanitizeSheetCell(location),
+      rating,
+      date,
+      text: sanitizeSheetCell(text)
+    }),
   }).catch(() => {});
 
-  const newReview = { name, location, rating: selectedRating.value, date, text };
+  const newReview = { name, location, rating, date, text };
   reviews.value.push(newReview);
   try {
     localStorage.setItem('oa_reviews', JSON.stringify(reviews.value));
@@ -590,29 +651,32 @@ function submitReview() {
 }
 
 async function handleContactSubmit() {
-  const formData = new FormData();
-  formData.append('first_name', contactFirstName.value);
-  formData.append('last_name', contactLastName.value);
-  formData.append('email', contactEmail.value);
-  formData.append('phone', contactPhone.value);
-  formData.append('message', contactMessage.value);
+  if (isSubmitting.value) return;
+  formSuccess.value = false;
+  formError.value = '';
+  isSubmitting.value = true;
 
-  try {
-    const res = await fetch('https://formspree.io/f/xjgdazzz', {
-      method: 'POST',
-      body: formData,
-      headers: { 'Accept': 'application/json' }
-    });
-    if (res.ok) {
-      formSuccess.value = true;
-      contactFirstName.value = '';
-      contactLastName.value = '';
-      contactEmail.value = '';
-      contactPhone.value = '';
-      contactMessage.value = '';
-    }
-  } catch {
+  const result = await submitContactForm({
+    firstName: contactFirstName.value,
+    lastName: contactLastName.value,
+    email: contactEmail.value,
+    phone: contactPhone.value,
+    message: contactMessage.value,
+    honeypot: contactHoneypot.value
+  });
+
+  isSubmitting.value = false;
+
+  if (result.ok) {
     formSuccess.value = true;
+    contactFirstName.value = '';
+    contactLastName.value = '';
+    contactEmail.value = '';
+    contactPhone.value = '';
+    contactMessage.value = '';
+    contactHoneypot.value = '';
+  } else {
+    formError.value = result.error;
   }
 }
 
@@ -633,15 +697,21 @@ onMounted(() => {
   try {
     const stored = localStorage.getItem('oa_reviews');
     if (stored) {
-      reviews.value = JSON.parse(stored);
+      const validReviews = parseStoredReviews(stored);
+      if (validReviews) {
+        reviews.value = validReviews;
+      }
     }
   } catch {}
 
   fetch(SHEET_URL)
     .then(r => r.json())
     .then(data => {
-      if (data && data.count > 0) {
-        sheetRatings.value = Array(data.count).fill(Math.round(data.avg));
+      if (data && Number.isFinite(Number(data.count)) && Number(data.count) > 0) {
+        const safeCount = Math.min(Math.max(Math.floor(Number(data.count)), 0), 10000);
+        const rawAvg = Number(data.avg);
+        const safeAvg = Number.isFinite(rawAvg) ? Math.min(Math.max(Math.round(rawAvg), 1), 5) : 5;
+        sheetSummary.value = { count: safeCount, roundedAvg: safeAvg };
       }
     })
     .catch(() => {});
@@ -1301,6 +1371,11 @@ onUnmounted(() => {
 }
 .review-success {
   color: var(--gold);
+  font-size: 0.88rem;
+  margin-top: 0.8rem;
+}
+.review-error {
+  color: #a13a2f;
   font-size: 0.88rem;
   margin-top: 0.8rem;
 }

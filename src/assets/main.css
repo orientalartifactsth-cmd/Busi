@@ -292,14 +292,34 @@ section {
   transition: background 0.25s, color 0.2s;
   margin-top: 0.5rem;
 }
-.form-btn:hover {
+.form-btn:hover:not(:disabled) {
   background: var(--gold);
+}
+.form-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .form-success-msg {
   color: var(--gold);
   font-size: 0.88rem;
   margin-top: 0.5rem;
+}
+
+.form-error-msg {
+  color: #a13a2f;
+  font-size: 0.88rem;
+  margin-top: 0.5rem;
+}
+
+.hp-field {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .contact-info h3 {
